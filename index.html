@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Miori Envelope</title>
+    <style>
+        /* นำเข้าฟอนต์น่ารักๆ ที่ใกล้เคียงกับรูป */
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: "Fredoka", sans-serif;
+        }
+
+        /* 1. โครงสร้างซองจดหมายด้านนอก (ขอบมนสีชมพูเข้ม) */
+        .envelope-container {
+            width: 450px;
+            height: 300px;
+            background-color: #ffdae9; /* สีเส้นขอบหนา */
+            border-radius: 24px;
+            padding: 6px; /* ความหนาของเส้นขอบซอง */
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        /* 2. พื้นหลังซองจดหมายด้านใน (ลายตารางสลับสีชมพูอ่อน-ขาว) */
+        .envelope-body {
+            width: 100%;
+            height: 100%;
+            background-color: #fff2f6;
+            background-image: 
+                linear-gradient(white 2px, transparent 2px),
+                linear-gradient(90deg, white 2px, transparent 2px);
+            background-size: 14px 14px; /* ขนาดของลายตาราง */
+            border-radius: 18px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 20px;
+            box-sizing: border-box;
+        }
+
+        /* 3. เส้นขอบพับของซองจดหมาย (เส้นทแยงมุมไขว้กัน) */
+        .envelope-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        /* เส้นทแยงมุมซ้ายบนไปขวาล่าง และ ขวาบนไปซ้ายล่าง */
+        .envelope-lines::before,
+        .envelope-lines::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            width: 141.4%; /* คำนวณจากสูตรสามเหลี่ยมเพื่อให้เส้นพาดพอดีมุม */
+            height: 5px;   /* ความหนาของเส้นพับ */
+            background-color: #ffb3d1;
+        }
+
+        .envelope-lines::before {
+            left: 0;
+            transform: rotate(33.7deg);
+            transform-origin: top left;
+        }
+
+        .envelope-lines::after {
+            right: 0;
+            transform: rotate(-33.7deg);
+            transform-origin: top right;
+        }
+
+        /* 4. พื้นที่ข้อความด้านบน (Miori) */
+        .title-text {
+            font-size: 46px;
+            font-weight: 600;
+            color: #ff94c2;
+            z-index: 2;
+            text-shadow: 
+                -3px -3px 0 #fff,  
+                 3px -3px 0 #fff,
+                -3px  3px 0 #fff,
+                 3px  3px 0 #fff; /* ทำขอบเส้นสีขาวล้อมรอบตัวอักษร */
+            margin: 0;
+            padding: 0;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* 5. พื้นที่ข้อความด้านล่าง (Click) พร้อมหัวใจเล็กขนาบข้าง */
+        .click-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 2;
+        }
+
+        .click-text {
+            font-size: 26px;
+            font-weight: 600;
+            color: #ff94c2;
+            text-shadow: 
+                -2px -2px 0 #fff,  
+                 2px -2px 0 #fff,
+                -2px  2px 0 #fff,
+                 2px  2px 0 #fff;
+            margin: 0;
+        }
+
+        /* หัวใจดวงเล็กๆ ด้านล่าง */
+        .mini-heart {
+            width: 14px;
+            height: 14px;
+            background-color: #ff94c2;
+            clip-path: path('M12 4.419c-2.826-5.695-11.999-4.064-11.999 3.27 0 7.27 9.903 10.938 11.999 15.311 2.096-4.373 12-8.041 12-15.311 0-7.327-9.17-8.972-12-3.27z');
+            transform: scale(0.7);
+        }
+
+        /* 6. ตราประทับรูปหัวใจดวงใหญ่ตรงกลางซอง */
+        .center-heart-border {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90px;
+            height: 90px;
+            background-color: #ffb3d1; /* สีขอบหัวใจ */
+            clip-path: path('M12 4.419c-2.826-5.695-11.999-4.064-11.999 3.27 0 7.27 9.903 10.938 11.999 15.311 2.096-4.373 12-8.041 12-15.311 0-7.327-9.17-8.972-12-3.27z');
+            transform-origin: center;
+            transform: translate(-50%, -50%) scale(3.5); /* ขยายขนาดรูปทรง SVG path */
+            z-index: 3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ด้านในของหัวใจตรงกลางที่เป็นสีขาว */
+        .center-heart-inner {
+            width: 86%;
+            height: 86%;
+            background-color: #ffffff;
+            clip-path: path('M12 4.419c-2.826-5.695-11.999-4.064-11.999 3.27 0 7.27 9.903 10.938 11.999 15.311 2.096-4.373 12-8.041 12-15.311 0-7.327-9.17-8.972-12-3.27z');
+        }
+    </style>
+</head>
+<body>
+
+    <div class="envelope-container">
+        <div class="envelope-body">
+            
+            <div class="envelope-lines"></div>
+
+            <h1 class="title-text">Miori</h1>
+
+            <div class="center-heart-border">
+                <div class="center-heart-inner"></div>
+            </div>
+
+            <div class="click-container">
+                <div class="mini-heart"></div>
+                <span class="click-text">Click</span>
+                <div class="mini-heart"></div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>
